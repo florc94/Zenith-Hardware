@@ -10,6 +10,7 @@ import {
 import {
   Observable
 } from 'rxjs';
+import { environment } from '../../../../../environments/environment';
 
 
 export interface AdminUserOrder {
@@ -56,7 +57,7 @@ export class AdminUserService {
     inject(HttpClient);
 
   private readonly apiUrl =
-    'http://localhost:3000/api/users';
+    `${environment.apiUrl}/users`;
 
 
   // ==========================================
