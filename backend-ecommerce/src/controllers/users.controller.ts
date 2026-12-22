@@ -1,4 +1,3 @@
-
 import { Request, Response } from 'express';
 import { pool } from '../config/db';
 
@@ -464,7 +463,13 @@ export async function deleteUser(
 
   try {
     const userResult = await pool.query(
-      `SELECT id, name, role FROM users WHERE id = $1`,
+      `
+      SELECT
+        role,
+        EXISTS (SELECT 1 FROM orders WHERE user_id = $1) AS "hasOrders"
+      FROM users
+      WHERE id = $1
+      `,
       [userId]
     );
 
@@ -473,9 +478,18 @@ export async function deleteUser(
       return;
     }
 
-    if (userResult.rows[0].role === 'admin') {
+    const { role, hasOrders } = userResult.rows[0];
+
+    if (role === 'admin') {
       res.status(403).json({
         error: 'No se pueden eliminar cuentas de administrador.'
+      });
+      return;
+    }
+
+    if (hasOrders) {
+      res.status(409).json({
+        error: 'No se puede eliminar: el usuario tiene órdenes registradas.'
       });
       return;
     }
@@ -486,12 +500,19 @@ export async function deleteUser(
       message: 'Usuario eliminado correctamente.',
       userId
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error al eliminar usuario:', error);
+
+    if (error.code === '23503') {
+      res.status(409).json({
+        error: `No se puede eliminar: tiene datos asociados en la tabla "${error.table}".`
+      });
+      return;
+    }
+
     res.status(500).json({ error: 'Error interno del servidor.' });
   }
 }
-
 
 // =====================================================
 // PATCH /api/users/me/contact
