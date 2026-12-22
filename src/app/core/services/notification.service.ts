@@ -11,6 +11,7 @@ import {
 import {
   Observable
 } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 
 export interface NotificationItem {
@@ -40,7 +41,7 @@ export class NotificationService {
     inject(HttpClient);
 
   private readonly apiUrl =
-    'http://localhost:3000/api/notifications';
+    `${environment.apiUrl}/notifications`;
 
 
   // =====================================================
