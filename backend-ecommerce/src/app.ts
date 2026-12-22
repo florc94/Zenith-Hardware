@@ -12,6 +12,9 @@ import {
 
 const app = express();
 
+// Render está detrás de un proxy: necesario para el límite de pedidos.
+app.set('trust proxy', 1);
+
 // ===============================
 // CONFIGURACIÓN
 // ===============================
